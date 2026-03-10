@@ -21,12 +21,12 @@ Include:
 
 ## What to Expect
 
-| Step | Timeline |
-| --- | --- |
-| Acknowledgement of your report | Within 3 business days |
-| Initial assessment and severity triage | Within 7 business days |
-| Fix development and review | Depends on severity |
-| Public disclosure (coordinated with reporter) | After fix is released |
+| Step                                          | Timeline               |
+| --------------------------------------------- | ---------------------- |
+| Acknowledgement of your report                | Within 3 business days |
+| Initial assessment and severity triage        | Within 7 business days |
+| Fix development and review                    | Depends on severity    |
+| Public disclosure (coordinated with reporter) | After fix is released  |
 
 We will work with you to understand the issue and coordinate disclosure. We ask that you give us a reasonable window to address the vulnerability before making it public.
 

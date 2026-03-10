@@ -95,21 +95,21 @@ Defaults are conservative. Injection is blocked, registration is closed unless e
 
 **Inbound (blocks before forwarding):**
 
-| Layer                | Enforcement | What it does                                                                                                         |
-| -------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| Webhook verification | **Block**   | Constant-time signature comparison (`timingSafeEqual`) per channel. Invalid signatures return 401/403                |
-| Replay defense       | **Block**   | 5-minute timestamp window (Slack), atomic deduplication (all channels). Duplicates are silently dropped              |
+| Layer                | Enforcement | What it does                                                                                                          |
+| -------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| Webhook verification | **Block**   | Constant-time signature comparison (`timingSafeEqual`) per channel. Invalid signatures return 401/403                 |
+| Replay defense       | **Block**   | 5-minute timestamp window (Slack), atomic deduplication (all channels). Duplicates are silently dropped               |
 | Prompt injection     | **Block**   | Multi-pattern regex detection (extraction, role manipulation, delimiter injection, encoding). Default policy: `block` |
-| Access gate          | **Block**   | `pending`/`approved`/`suspended` with invite code onboarding. Unapproved users cannot reach the runtime              |
-| Quota enforcement    | **Block**   | Pre-call monthly cost check ($20 default). Check-then-forward, not atomic — concurrent requests can overshoot        |
+| Access gate          | **Block**   | `pending`/`approved`/`suspended` with invite code onboarding. Unapproved users cannot reach the runtime               |
+| Quota enforcement    | **Block**   | Pre-call monthly cost check ($20 default). Check-then-forward, not atomic — concurrent requests can overshoot         |
 
 **Outbound (detect + audit after response):**
 
-| Layer                        | Enforcement    | What it does                                                                                                                                                    |
-| ---------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Command/SSRF scanning        | **Detect**     | Blocklist patterns for dangerous commands, cloud metadata endpoints, sensitive file paths. Logged + audited, not inline-blocked                                  |
-| Credential pattern detection | **Detect**     | Known API key patterns (`sk-ant-`, `xoxb-`, `ghp_`, `AKIA`) in WhatsApp responses. Slack/Telegram are not scanned — OpenClaw replies directly to those channels |
-| Audit                        | **Always-on**  | Every security-relevant action persisted to PostgreSQL + structured logs. Gracefully degrades to log-only                                                       |
+| Layer                        | Enforcement   | What it does                                                                                                                                                    |
+| ---------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Command/SSRF scanning        | **Detect**    | Blocklist patterns for dangerous commands, cloud metadata endpoints, sensitive file paths. Logged + audited, not inline-blocked                                 |
+| Credential pattern detection | **Detect**    | Known API key patterns (`sk-ant-`, `xoxb-`, `ghp_`, `AKIA`) in WhatsApp responses. Slack/Telegram are not scanned — OpenClaw replies directly to those channels |
+| Audit                        | **Always-on** | Every security-relevant action persisted to PostgreSQL + structured logs. Gracefully degrades to log-only                                                       |
 
 Outbound controls scan the OpenClaw response after delivery (WhatsApp path) or after the proxy forward returns (Slack/Telegram path). They flag and audit violations but do not prevent the response from reaching the user. Inline outbound blocking is a [future roadmap item](#future-releases).
 
@@ -185,8 +185,6 @@ Operational notes for current deployment.
 In HTTP webhook mode, `appToken` must not be set — otherwise OpenClaw receives every event twice (HTTP + socket). The startup script handles this automatically.
 
 </details>
-
-
 
 <details>
 <summary><strong>Device pairing</strong></summary>
