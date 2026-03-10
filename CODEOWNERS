@@ -1,0 +1,27 @@
+# Default owners for everything in the repo
+* @pavelbugneac-pro
+
+# Application source
+src/ @pavelbugneac-pro
+test/ @pavelbugneac-pro
+migrations/ @pavelbugneac-pro
+
+# Infrastructure and scripts
+infra/ @pavelbugneac-pro
+scripts/ @pavelbugneac-pro
+docker-compose.yml @pavelbugneac-pro
+Dockerfile @pavelbugneac-pro
+Dockerfile.openclaw @pavelbugneac-pro
+Dockerfile.sandbox @pavelbugneac-pro
+Dockerfile.sandbox-browser @pavelbugneac-pro
+
+# Documentation and project metadata
+.github/ @pavelbugneac-pro
+README.md @pavelbugneac-pro
+CHANGELOG.md @pavelbugneac-pro
+CONTRIBUTING.md @pavelbugneac-pro
+CODE_OF_CONDUCT.md @pavelbugneac-pro
+SECURITY.md @pavelbugneac-pro
+MAINTAINERS.md @pavelbugneac-pro
+LICENSE @pavelbugneac-pro
+package.json @pavelbugneac-pro

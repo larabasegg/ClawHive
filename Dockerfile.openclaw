@@ -1,0 +1,39 @@
+# OpenClaw runtime with multi-agent support.
+# Installs OpenClaw from npm (pinned version) — no source build required.
+
+FROM node:22-bookworm
+
+RUN corepack enable
+
+# Install modern Docker CLI so OpenClaw can manage sandbox containers via docker.sock.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
+    && install -m 0755 -d /etc/apt/keyrings \
+    && curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc \
+    && chmod a+r /etc/apt/keyrings/docker.asc \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends docker-ce-cli \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install OpenClaw from npm — pinned for reproducible builds
+ARG OPENCLAW_VERSION=2026.2.25
+RUN npm install -g openclaw@${OPENCLAW_VERSION} \
+    && openclaw --version
+
+# Create workspace directories
+RUN mkdir -p /root/.openclaw /root/clawd/skills
+
+# Copy startup script and runtime guards
+COPY scripts/start-openclaw.sh /usr/local/bin/start-openclaw.sh
+COPY scripts/suppress-eaddrinuse.cjs /usr/local/lib/suppress-eaddrinuse.cjs
+COPY scripts/suppress-restart.cjs /usr/local/lib/suppress-restart.cjs
+RUN chmod +x /usr/local/bin/start-openclaw.sh
+
+WORKDIR /root/clawd
+
+ENV NODE_ENV=production
+
+EXPOSE 18789
+
+CMD ["/usr/local/bin/start-openclaw.sh"]
