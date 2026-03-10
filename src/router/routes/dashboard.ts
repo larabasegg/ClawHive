@@ -591,7 +591,7 @@ function renderLayout(title: string, activePage: string, bodyContent: string): s
     <!-- Sidebar -->
     <aside class="sidebar" :class="{ 'collapsed': !sidebarOpen }">
       <div class="sidebar-brand">
-        <div class="sidebar-brand-icon">PC</div>
+        <div class="sidebar-brand-icon">CG</div>
         <span class="sidebar-brand-text">ClawGate</span>
       </div>
       <button class="sidebar-toggle"
