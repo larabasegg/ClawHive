@@ -6,7 +6,7 @@ Security updates are provided for the latest release on the default branch.
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in ClawGate, please report it responsibly.
+If you discover a security vulnerability in ClawHive, please report it responsibly.
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 

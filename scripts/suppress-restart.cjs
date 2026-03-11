@@ -12,7 +12,7 @@
  */
 "use strict";
 
-const PATCH_SENTINEL = Symbol.for("clawgate.restartPatchInstalled");
+const PATCH_SENTINEL = Symbol.for("clawhive.restartPatchInstalled");
 
 if (!process[PATCH_SENTINEL]) {
   const originalOn = process.on.bind(process);
@@ -20,7 +20,7 @@ if (!process[PATCH_SENTINEL]) {
 
   const exitHandler = () => {
     const ts = new Date().toISOString();
-    console.log(`${ts} [ClawGate] SIGUSR1 received — exiting for wrapper-managed restart`);
+    console.log(`${ts} [ClawHive] SIGUSR1 received — exiting for wrapper-managed restart`);
     process.exit(0);
   };
 

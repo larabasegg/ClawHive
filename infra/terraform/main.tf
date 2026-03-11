@@ -18,7 +18,7 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project   = "clawgate"
+      Project   = "clawhive"
       ManagedBy = "terraform"
     }
   }

@@ -48,7 +48,7 @@ export interface OpenClawConfig {
 }
 
 /**
- * Apply ClawGate baseline config patches to an OpenClaw config.
+ * Apply ClawHive baseline config patches to an OpenClaw config.
  * Ensures multi-agent defaults, session isolation, and gateway auth are set.
  */
 export function applyBaselinePatches(

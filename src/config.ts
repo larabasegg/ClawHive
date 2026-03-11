@@ -1,5 +1,5 @@
 /**
- * ClawGate configuration — loaded from environment variables.
+ * ClawHive configuration — loaded from environment variables.
  */
 
 import { existsSync } from "node:fs";

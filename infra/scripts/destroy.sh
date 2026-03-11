@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tear down all ClawGate AWS resources
+# Tear down all ClawHive AWS resources
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,7 +9,7 @@ RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'; NC='\033[0m'
 info()  { echo -e "${GREEN}[INFO]${NC} $*"; }
 warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
 
-echo -e "${RED}WARNING: This will destroy ALL ClawGate AWS resources.${NC}"
+echo -e "${RED}WARNING: This will destroy ALL ClawHive AWS resources.${NC}"
 echo "This includes: VPC, ECS, RDS (database + data), EFS, ECR, Secrets Manager, API Gateway."
 echo ""
 read -p "Type 'destroy' to confirm: " CONFIRM

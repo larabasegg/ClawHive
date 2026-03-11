@@ -30,7 +30,7 @@ describe("auth middleware cookie support", () => {
 
     const response = await app.request("http://test/ok", {
       headers: {
-        Cookie: `clawgate_admin_session=${encodeURIComponent(token)}`,
+        Cookie: `clawhive_admin_session=${encodeURIComponent(token)}`,
       },
     });
 

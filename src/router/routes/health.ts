@@ -8,7 +8,7 @@ import { getPool } from "../../db.js";
 export const healthRoutes = new Hono();
 
 healthRoutes.get("/health", (c) => {
-  return c.json({ status: "ok", service: "clawgate-router", version: "0.1.0" });
+  return c.json({ status: "ok", service: "clawhive-router", version: "0.1.0" });
 });
 
 healthRoutes.get("/ready", async (c) => {

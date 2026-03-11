@@ -24,8 +24,8 @@ aws ecr get-login-password --region ${aws_region} \
 # Pre-pull the sandbox image and tag it locally so OpenClaw can spawn
 # containers via docker.sock without needing ECR auth
 docker pull ${sandbox_ecr_uri}:latest || true
-docker tag ${sandbox_ecr_uri}:latest clawgate-sandbox:bookworm-slim || true
+docker tag ${sandbox_ecr_uri}:latest clawhive-sandbox:bookworm-slim || true
 
 # Pre-pull the sandbox browser image for OpenClaw's browser tool
 docker pull ${sandbox_browser_ecr_uri}:latest || true
-docker tag ${sandbox_browser_ecr_uri}:latest clawgate-sandbox-browser:bookworm-slim || true
+docker tag ${sandbox_browser_ecr_uri}:latest clawhive-sandbox-browser:bookworm-slim || true

@@ -855,7 +855,7 @@ export class OpenClawClient {
             maxProtocol: 3,
             client: {
               id: OpenClawClient.CONNECT_CLIENT_ID,
-              displayName: "ClawGate Router",
+              displayName: "ClawHive Router",
               version: "0.1.0",
               platform: "node",
               mode: OpenClawClient.CONNECT_CLIENT_MODE,

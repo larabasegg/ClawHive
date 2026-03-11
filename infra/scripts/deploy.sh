@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ClawGate — One-click deploy to AWS
+# ClawHive — One-click deploy to AWS
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -58,9 +58,9 @@ CMD_ID=$(aws ssm send-command \
   --parameters "commands=[
     'aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin ${ACCOUNT_ID}.dkr.ecr.${REGION}.amazonaws.com',
     'docker pull ${SANDBOX_ECR_URI}:latest',
-    'docker tag ${SANDBOX_ECR_URI}:latest clawgate-sandbox:bookworm-slim',
+    'docker tag ${SANDBOX_ECR_URI}:latest clawhive-sandbox:bookworm-slim',
     'docker pull ${SANDBOX_BROWSER_ECR_URI}:latest',
-    'docker tag ${SANDBOX_BROWSER_ECR_URI}:latest clawgate-sandbox-browser:bookworm-slim'
+    'docker tag ${SANDBOX_BROWSER_ECR_URI}:latest clawhive-sandbox-browser:bookworm-slim'
   ]" \
   --query 'Command.CommandId' --output text)
 
@@ -104,7 +104,7 @@ fi
 # ── Step 9: Print outputs ──
 echo ""
 echo "============================================================"
-echo "  ClawGate deployment complete!"
+echo "  ClawHive deployment complete!"
 echo "============================================================"
 echo ""
 echo "API Gateway URL:     $(terraform output -raw api_gateway_url)"

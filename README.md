@@ -1,12 +1,12 @@
-# ClawGate
+# ClawHive
 
 > **The multi-user control layer for OpenClaw.** Identity, access control, quota enforcement, security hardening, audit trails, and deployment ergonomics — without rewriting the runtime.
 
 OpenClaw is a powerful AI assistant runtime, but it was built for one operator. The moment you put it in front of real users, you need to answer: _who is this person, are they allowed to be here, how do we stop them from draining the budget, and what happened when something goes wrong?_
 
-ClawGate is a thin Router that sits in front of OpenClaw and handles all of that. It verifies every webhook, deduplicates events, blocks injection attacks, resolves tenant identity, enforces access rules, checks budgets, and audits everything. Then it gets out of the way.
+ClawHive is a thin Router that sits in front of OpenClaw and handles all of that. It verifies every webhook, deduplicates events, blocks injection attacks, resolves tenant identity, enforces access rules, checks budgets, and audits everything. Then it gets out of the way.
 
-> **v0.1 trust model:** ClawGate assumes a **trusted operator**. All tenants share a single process, the operator has full access to user sandboxes and data, and the Docker socket is mounted for sandbox management. The included AWS/Terraform deployment is a reference architecture, not a hardened multi-tenant isolation boundary. Provider-side spend limits remain the final cost backstop.
+> **v0.1 trust model:** ClawHive assumes a **trusted operator**. All tenants share a single process, the operator has full access to user sandboxes and data, and the Docker socket is mounted for sandbox management. The included AWS/Terraform deployment is a reference architecture, not a hardened multi-tenant isolation boundary. Provider-side spend limits remain the final cost backstop.
 
 ## What It Does
 
@@ -119,7 +119,7 @@ Outbound controls scan the OpenClaw response after delivery (WhatsApp path) or a
 
 | Service    | Port        | Purpose                |
 | ---------- | ----------- | ---------------------- |
-| `router`   | 3001 → 3000 | ClawGate Router (Hono) |
+| `router`   | 3001 → 3000 | ClawHive Router (Hono) |
 | `openclaw` | 18789       | OpenClaw runtime       |
 | `postgres` | 5433 → 5432 | PostgreSQL 16          |
 

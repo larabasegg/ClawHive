@@ -1,5 +1,5 @@
 #!/bin/bash
-# Entrypoint for the ClawGate sandbox-browser container.
+# Entrypoint for the ClawHive sandbox-browser container.
 # Launches headless Google Chrome with CDP and socat to proxy the debugging port
 # to 0.0.0.0:9222 so OpenClaw can reach it.
 #

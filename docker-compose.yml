@@ -1,10 +1,10 @@
-# ClawGate — Full development stack
+# ClawHive — Full development stack
 # Usage: docker compose up -d
 
 services:
   # ── Sandbox Image Builder (OpenClaw tool sandbox image) ──
   sandbox-image:
-    image: "${OPENCLAW_SANDBOX_IMAGE:-clawgate-sandbox:bookworm-slim}"
+    image: "${OPENCLAW_SANDBOX_IMAGE:-clawhive-sandbox:bookworm-slim}"
     build:
       context: .
       dockerfile: Dockerfile.sandbox
@@ -13,13 +13,13 @@ services:
 
   # ── Sandbox Browser Image Builder (OpenClaw browser tool) ──
   sandbox-browser-image:
-    image: "${OPENCLAW_SANDBOX_BROWSER_IMAGE:-clawgate-sandbox-browser:bookworm-slim}"
+    image: "${OPENCLAW_SANDBOX_BROWSER_IMAGE:-clawhive-sandbox-browser:bookworm-slim}"
     build:
       context: .
       dockerfile: Dockerfile.sandbox-browser
     profiles: ["sandbox-build"]
 
-  # ── Router (ClawGate) ──
+  # ── Router (ClawHive) ──
   router:
     build:
       context: .
@@ -29,7 +29,7 @@ services:
     environment:
       PORT: "3000"
       LOG_LEVEL: "info"
-      DATABASE_URL: "postgres://clawgate:changeme@postgres:5432/clawgate"
+      DATABASE_URL: "postgres://clawhive:changeme@postgres:5432/clawhive"
       OPENCLAW_GATEWAY_URL: "http://openclaw:18789"
       OPENCLAW_WS_URL: "ws://openclaw:18789"
       OPENCLAW_TELEGRAM_INTERNAL_WEBHOOK_URL: "http://openclaw:8788/telegram-webhook"
@@ -44,12 +44,12 @@ services:
       ALLOW_PUBLIC_REGISTER: "${ALLOW_PUBLIC_REGISTER:-}"
       INJECTION_POLICY: "${INJECTION_POLICY:-block}"
       OPENCLAW_STATE_DIR: "${PWD}/.openclaw-state"
-      DEVICE_IDENTITY_PRIVATE_PATH: "/home/clawgate/router-identity/private/device-identity.json"
-      DEVICE_IDENTITY_PUBLIC_PATH: "/home/clawgate/router-identity/public/device-identity.json"
+      DEVICE_IDENTITY_PRIVATE_PATH: "/home/clawhive/router-identity/private/device-identity.json"
+      DEVICE_IDENTITY_PUBLIC_PATH: "/home/clawhive/router-identity/public/device-identity.json"
     volumes:
       - "${PWD}/.openclaw-state:${PWD}/.openclaw-state:ro"
-      - router_identity_private:/home/clawgate/router-identity/private
-      - router_identity_public:/home/clawgate/router-identity/public
+      - router_identity_private:/home/clawhive/router-identity/private
+      - router_identity_public:/home/clawhive/router-identity/public
     depends_on:
       postgres:
         condition: service_healthy
@@ -91,8 +91,8 @@ services:
       OPENCLAW_SANDBOX_SCOPE: "${OPENCLAW_SANDBOX_SCOPE:-agent}"
       OPENCLAW_SANDBOX_WORKSPACE_ACCESS: "${OPENCLAW_SANDBOX_WORKSPACE_ACCESS:-rw}"
       OPENCLAW_SANDBOX_NETWORK: "${OPENCLAW_SANDBOX_NETWORK:-bridge}"
-      OPENCLAW_SANDBOX_IMAGE: "${OPENCLAW_SANDBOX_IMAGE:-clawgate-sandbox:bookworm-slim}"
-      OPENCLAW_SANDBOX_BROWSER_IMAGE: "${OPENCLAW_SANDBOX_BROWSER_IMAGE:-clawgate-sandbox-browser:bookworm-slim}"
+      OPENCLAW_SANDBOX_IMAGE: "${OPENCLAW_SANDBOX_IMAGE:-clawhive-sandbox:bookworm-slim}"
+      OPENCLAW_SANDBOX_BROWSER_IMAGE: "${OPENCLAW_SANDBOX_BROWSER_IMAGE:-clawhive-sandbox-browser:bookworm-slim}"
       ROUTER_IDENTITY_PUBLIC_PATH: "/data/router-identity/public/device-identity.json"
       ROUTER_IDENTITY_WAIT_SEC: "${ROUTER_IDENTITY_WAIT_SEC:-15}"
     volumes:
@@ -108,14 +108,14 @@ services:
     ports:
       - "5433:5432"
     environment:
-      POSTGRES_DB: clawgate
-      POSTGRES_USER: clawgate
+      POSTGRES_DB: clawhive
+      POSTGRES_USER: clawhive
       POSTGRES_PASSWORD: changeme
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U clawgate"]
+      test: ["CMD-SHELL", "pg_isready -U clawhive"]
       interval: 10s
       timeout: 5s
       retries: 5

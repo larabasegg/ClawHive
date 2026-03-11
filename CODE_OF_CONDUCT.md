@@ -20,7 +20,7 @@ We are committed to providing a welcoming, respectful, and harassment-free envir
 
 ## Scope
 
-This code of conduct applies to all project spaces — GitHub issues, pull requests, discussions, and any other communication channels associated with ClawGate.
+This code of conduct applies to all project spaces — GitHub issues, pull requests, discussions, and any other communication channels associated with ClawHive.
 
 ## Enforcement
 

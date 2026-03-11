@@ -6,7 +6,7 @@ describe("openclaw binding config helpers", () => {
     const config: Record<string, unknown> = {
       agents: {
         defaults: {
-          workspace: "/Users/test/ClawGate/.openclaw-state/workspace",
+          workspace: "/Users/test/ClawHive/.openclaw-state/workspace",
         },
         list: [],
       },
@@ -27,20 +27,20 @@ describe("openclaw binding config helpers", () => {
     const list = (config.agents as { list?: Array<Record<string, unknown>> }).list ?? [];
     const entry = list.find((item) => item.id === "user-abc");
     expect(entry).toBeDefined();
-    expect(entry?.workspace).toBe("/Users/test/ClawGate/.openclaw-state/workspace-user-abc");
+    expect(entry?.workspace).toBe("/Users/test/ClawHive/.openclaw-state/workspace-user-abc");
   });
 
   it("does not modify config when agent entry already exists", () => {
     const config: Record<string, unknown> = {
       agents: {
         defaults: {
-          workspace: "/Users/test/ClawGate/.openclaw-state/workspace",
+          workspace: "/Users/test/ClawHive/.openclaw-state/workspace",
         },
         list: [
           {
             id: "user-abc",
             name: "U123",
-            workspace: "/Users/test/ClawGate/.openclaw-state/workspace-user-abc",
+            workspace: "/Users/test/ClawHive/.openclaw-state/workspace-user-abc",
           },
         ],
       },
@@ -54,7 +54,7 @@ describe("openclaw binding config helpers", () => {
     const config: Record<string, unknown> = {
       agents: {
         defaults: {
-          workspace: "/Users/test/ClawGate/.openclaw-state/workspace",
+          workspace: "/Users/test/ClawHive/.openclaw-state/workspace",
         },
         list: [
           {
@@ -73,13 +73,13 @@ describe("openclaw binding config helpers", () => {
     const config: Record<string, unknown> = {
       agents: {
         defaults: {
-          workspace: "/Users/test/ClawGate/.openclaw-state/workspace",
+          workspace: "/Users/test/ClawHive/.openclaw-state/workspace",
         },
         list: [{ id: "user-abc" }],
       },
     };
 
     const workspace = resolveAgentWorkspacePath(config, "user-abc");
-    expect(workspace).toBe("/Users/test/ClawGate/.openclaw-state/workspace-user-abc");
+    expect(workspace).toBe("/Users/test/ClawHive/.openclaw-state/workspace-user-abc");
   });
 });

@@ -1,4 +1,4 @@
-# ClawGate — AWS Operations Guide
+# ClawHive — AWS Operations Guide
 
 All commands assume you have AWS CLI configured with the correct credentials and region (`eu-west-1`).
 
@@ -21,18 +21,18 @@ https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-wor
 
 ```bash
 # Service status (desired vs running count)
-aws ecs describe-services --cluster clawgate --services clawgate-core \
+aws ecs describe-services --cluster clawhive --services clawhive-core \
   --query 'services[0].{status:status,desired:desiredCount,running:runningCount}' --output table
 
 # Container health
-TASK_ARN=$(aws ecs list-tasks --cluster clawgate --service-name clawgate-core \
+TASK_ARN=$(aws ecs list-tasks --cluster clawhive --service-name clawhive-core \
   --desired-status RUNNING --query 'taskArns[0]' --output text)
 
-aws ecs describe-tasks --cluster clawgate --tasks "$TASK_ARN" \
+aws ecs describe-tasks --cluster clawhive --tasks "$TASK_ARN" \
   --query 'tasks[0].containers[*].{name:name,status:lastStatus,health:healthStatus}' --output table
 
 # Recent service events (deployments, failures)
-aws ecs describe-services --cluster clawgate --services clawgate-core \
+aws ecs describe-services --cluster clawhive --services clawhive-core \
   --query 'services[0].events[:10].{time:createdAt,message:message}' --output table
 ```
 
@@ -42,18 +42,18 @@ aws ecs describe-services --cluster clawgate --services clawgate-core \
 
 ```bash
 # Watch deployment progress
-aws ecs describe-services --cluster clawgate --services clawgate-core \
+aws ecs describe-services --cluster clawhive --services clawhive-core \
   --query 'services[0].deployments[*].{status:status,desired:desiredCount,running:runningCount,pending:pendingCount,rollout:rolloutState}' \
   --output table
 
 # Force a new deployment (picks up latest task definition)
-aws ecs update-service --cluster clawgate --service clawgate-core --force-new-deployment
+aws ecs update-service --cluster clawhive --service clawhive-core --force-new-deployment
 
 # Check why a task failed
-STOPPED_TASK=$(aws ecs list-tasks --cluster clawgate --service-name clawgate-core \
+STOPPED_TASK=$(aws ecs list-tasks --cluster clawhive --service-name clawhive-core \
   --desired-status STOPPED --query 'taskArns[0]' --output text)
 
-aws ecs describe-tasks --cluster clawgate --tasks "$STOPPED_TASK" \
+aws ecs describe-tasks --cluster clawhive --tasks "$STOPPED_TASK" \
   --query 'tasks[0].{reason:stoppedReason,containers:containers[*].{name:name,exitCode:exitCode,reason:reason}}' \
   --output json
 ```
@@ -64,24 +64,24 @@ aws ecs describe-tasks --cluster clawgate --tasks "$STOPPED_TASK" \
 
 ```bash
 # OpenClaw logs (last 30 minutes)
-aws logs filter-log-events --log-group-name /ecs/clawgate/openclaw \
+aws logs filter-log-events --log-group-name /ecs/clawhive/openclaw \
   --start-time $(($(date +%s)*1000 - 1800000)) --limit 50 \
   --query 'events[].message' --output text
 
 # Router logs (last 30 minutes)
-aws logs filter-log-events --log-group-name /ecs/clawgate/router \
+aws logs filter-log-events --log-group-name /ecs/clawhive/router \
   --start-time $(($(date +%s)*1000 - 1800000)) --limit 50 \
   --query 'events[].message' --output text
 
 # Search logs for errors
-aws logs filter-log-events --log-group-name /ecs/clawgate/router \
+aws logs filter-log-events --log-group-name /ecs/clawhive/router \
   --filter-pattern "error" \
   --start-time $(($(date +%s)*1000 - 3600000)) --limit 20 \
   --query 'events[].message' --output text
 ```
 
 You can also view logs in the AWS Console:
-**CloudWatch > Log groups > /ecs/clawgate/openclaw** (or `/router`)
+**CloudWatch > Log groups > /ecs/clawhive/openclaw** (or `/router`)
 
 ---
 
@@ -90,7 +90,7 @@ You can also view logs in the AWS Console:
 Get the running task ARN first (used by all commands below):
 
 ```bash
-TASK_ARN=$(aws ecs list-tasks --cluster clawgate --service-name clawgate-core \
+TASK_ARN=$(aws ecs list-tasks --cluster clawhive --service-name clawhive-core \
   --desired-status RUNNING --query 'taskArns[0]' --output text)
 ```
 
@@ -98,18 +98,18 @@ TASK_ARN=$(aws ecs list-tasks --cluster clawgate --service-name clawgate-core \
 
 ```bash
 # Into the OpenClaw container
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive --command "/bin/bash"
 
 # Into the Router container
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container router --interactive --command "/bin/bash"
 ```
 
 ### Run a single command
 
 ```bash
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive --command "ls -la /mnt/efs/openclaw-state/"
 ```
 
@@ -119,17 +119,17 @@ aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
 
 ```bash
 # All containers on the EC2 host (ECS-managed + sandboxes)
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.CreatedAt}}'"
 
 # Only running containers
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'"
 
 # Only sandbox containers
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker ps --filter 'name=openclaw-sbx' --format 'table {{.Names}}\t{{.Status}}\t{{.CreatedAt}}'"
 ```
@@ -146,7 +146,7 @@ Sandbox containers are where user code runs. Each agent session gets its own san
 # Replace SANDBOX_NAME with the actual container name from `docker ps`
 SANDBOX_NAME="openclaw-sbx-agent-u-f7e9d0ec19e5-48d356e7"
 
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker exec $SANDBOX_NAME ls -laR /workspace"
 ```
@@ -154,7 +154,7 @@ aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
 ### Read a file
 
 ```bash
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker exec $SANDBOX_NAME cat /workspace/some-file.txt"
 ```
@@ -162,7 +162,7 @@ aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
 ### Remove a file
 
 ```bash
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker exec $SANDBOX_NAME rm /workspace/some-file.txt"
 ```
@@ -173,7 +173,7 @@ There's no direct upload command. Use `docker exec` with a heredoc or echo:
 
 ```bash
 # Small text files — pipe content via echo
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker exec $SANDBOX_NAME sh -c 'echo \"file content here\" > /workspace/new-file.txt'"
 
@@ -181,7 +181,7 @@ aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
 # 1. On your local machine:
 base64 < local-file.txt
 # 2. Copy the output and run:
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker exec $SANDBOX_NAME sh -c 'echo BASE64_STRING_HERE | base64 -d > /workspace/uploaded-file.txt'"
 ```
@@ -190,12 +190,12 @@ aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
 
 ```bash
 # Print file contents (copy/paste from terminal)
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker exec $SANDBOX_NAME cat /workspace/output.txt"
 
 # For binary files, base64 encode first
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "docker exec $SANDBOX_NAME base64 /workspace/output.bin"
 # Then decode locally: echo "BASE64_OUTPUT" | base64 -d > output.bin
@@ -207,17 +207,17 @@ aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
 
 ```bash
 # View the full OpenClaw config
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "cat /mnt/efs/openclaw-state/openclaw.json"
 
 # View just the Slack channel config
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "node -e 'const c=JSON.parse(require(\"fs\").readFileSync(\"/mnt/efs/openclaw-state/openclaw.json\",\"utf8\"));console.log(JSON.stringify(c.channels?.slack,null,2))'"
 
 # List agent directories
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
   --command "ls -la /mnt/efs/openclaw-state/agents/"
 ```
@@ -245,8 +245,8 @@ aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
 
 ```bash
 # Check EC2 instance resources
-INSTANCE_ARN=$(aws ecs list-container-instances --cluster clawgate --query 'containerInstanceArns[0]' --output text)
-aws ecs describe-container-instances --cluster clawgate --container-instances "$INSTANCE_ARN" \
+INSTANCE_ARN=$(aws ecs list-container-instances --cluster clawhive --query 'containerInstanceArns[0]' --output text)
+aws ecs describe-container-instances --cluster clawhive --container-instances "$INSTANCE_ARN" \
   --query 'containerInstances[0].{status:status,cpu:remainingResources[?name==`CPU`].integerValue|[0],mem:remainingResources[?name==`MEMORY`].integerValue|[0],agent:agentConnected}' \
   --output table
 ```
@@ -255,7 +255,7 @@ aws ecs describe-container-instances --cluster clawgate --container-instances "$
 
 ```bash
 # Check the last stopped task for exit codes and reasons
-aws ecs list-tasks --cluster clawgate --desired-status STOPPED --query 'taskArns[:3]' --output json
+aws ecs list-tasks --cluster clawhive --desired-status STOPPED --query 'taskArns[:3]' --output json
 # Then describe each task to find the failure reason
 ```
 
@@ -263,26 +263,26 @@ aws ecs list-tasks --cluster clawgate --desired-status STOPPED --query 'taskArns
 
 ```bash
 # Verify the sandbox image exists on the EC2 host
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container openclaw --interactive \
-  --command "docker images clawgate-sandbox"
+  --command "docker images clawhive-sandbox"
 ```
 
 ### Test internal connectivity
 
 ```bash
 # Test OpenClaw gateway from Router
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container router --interactive \
   --command "node -e 'fetch(\"http://127.0.0.1:18789\").then(r=>console.log(\"OpenClaw:\",r.status)).catch(e=>console.log(\"FAIL:\",e.message))'"
 
 # Test Slack webhook endpoint
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container router --interactive \
   --command "node -e 'fetch(\"http://127.0.0.1:18789/slack/events\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:\"{}\"}).then(r=>console.log(\"Slack endpoint:\",r.status)).catch(e=>console.log(\"FAIL:\",e.message))'"
 
 # Test Telegram webhook bridge
-aws ecs execute-command --cluster clawgate --task "$TASK_ARN" \
+aws ecs execute-command --cluster clawhive --task "$TASK_ARN" \
   --container router --interactive \
   --command "node -e 'fetch(\"http://127.0.0.1:8788/telegram-webhook\",{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:\"{}\"}).then(r=>console.log(\"Telegram bridge:\",r.status)).catch(e=>console.log(\"FAIL:\",e.message))'"
 ```

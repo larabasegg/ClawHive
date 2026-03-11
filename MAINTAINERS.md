@@ -1,10 +1,12 @@
 # Maintainers
 
-Below are the current maintainers of ClawGate.
+Below are the current maintainers of ClawHive.
 
-## Lead maintainer
+## Lead maintainers
 
+- Prosus
 - Pavel Bugneac (`@pavelbugneac-pro`)
+- Chiara Caratelli (`@ccaratelli`)
 
 ## Contact
 

@@ -26,7 +26,7 @@ Describe what happened instead. Include any relevant errors.
 
 ## Environment
 
-- ClawGate version:
+- ClawHive version:
 - Deployment mode:
 - Node.js version:
 - Docker version:

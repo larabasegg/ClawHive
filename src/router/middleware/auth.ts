@@ -6,7 +6,7 @@ import type { Context, Next } from "hono";
 import * as jose from "jose";
 import type { Config } from "../../config.js";
 
-export const ADMIN_SESSION_COOKIE = "clawgate_admin_session";
+export const ADMIN_SESSION_COOKIE = "clawhive_admin_session";
 
 export interface AuthClaims {
   sub: string;

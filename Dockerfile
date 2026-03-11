@@ -1,4 +1,4 @@
-# ClawGate Router
+# ClawHive Router
 FROM node:22-bookworm-slim AS builder
 
 WORKDIR /app
@@ -24,10 +24,10 @@ COPY src/ ./src/
 COPY migrations/ ./migrations/
 COPY scripts/ ./scripts/
 
-RUN useradd --create-home --shell /bin/bash clawgate \
-  && mkdir -p /home/clawgate/router-identity/private /home/clawgate/router-identity/public \
-  && chown -R clawgate:clawgate /home/clawgate/router-identity
-USER clawgate
+RUN useradd --create-home --shell /bin/bash clawhive \
+  && mkdir -p /home/clawhive/router-identity/private /home/clawhive/router-identity/public \
+  && chown -R clawhive:clawhive /home/clawhive/router-identity
+USER clawhive
 
 EXPOSE 3000
 

@@ -1,5 +1,5 @@
 {
-  "name": "clawgate",
+  "name": "clawhive",
   "private": true,
   "version": "0.1.0",
   "description": "Multi-user deployment layer for OpenClaw — identity, routing, security, and governance",
@@ -13,7 +13,7 @@
     "slack",
     "telegram"
   ],
-  "author": "ClawGate contributors",
+  "author": "ClawHive contributors",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",

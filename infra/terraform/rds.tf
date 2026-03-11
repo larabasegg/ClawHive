@@ -14,8 +14,8 @@ resource "aws_db_instance" "main" {
   allocated_storage = var.rds_allocated_storage
   storage_type      = "gp3"
 
-  db_name  = "clawgate"
-  username = "clawgate"
+  db_name  = "clawhive"
+  username = "clawhive"
   password = random_password.db_password.result
 
   db_subnet_group_name   = aws_db_subnet_group.main.name

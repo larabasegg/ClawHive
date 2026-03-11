@@ -9,7 +9,7 @@ variable "aws_region" {
 variable "project" {
   description = "Project name used for resource naming and tagging"
   type        = string
-  default     = "clawgate"
+  default     = "clawhive"
 }
 
 # ── Networking ──

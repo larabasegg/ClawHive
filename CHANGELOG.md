@@ -8,7 +8,7 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ### Added
 
-- Initial public release of ClawGate.
+- Initial public release of ClawHive.
 - Multi-user Router for OpenClaw with per-channel identity, access control, audit logging, and admin tooling.
 - Webhook ingress for Slack, Telegram, and WhatsApp (Twilio), with signature verification and deduplication.
 - Invite-based onboarding, tenant approval flow, cross-channel link codes, and per-user agent routing.

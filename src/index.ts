@@ -1,5 +1,5 @@
 /**
- * ClawGate Router — entry point.
+ * ClawHive Router — entry point.
  *
  * Boots the Router service: connects to PostgreSQL,
  * initializes the OpenClaw client, and starts the Hono HTTP server.
@@ -17,16 +17,16 @@ import { createApp } from "./router/app.js";
 
 const DEVICE_IDENTITY_PRIVATE_PATH =
   process.env.DEVICE_IDENTITY_PRIVATE_PATH ||
-  "/home/clawgate/router-identity/private/device-identity.json";
+  "/home/clawhive/router-identity/private/device-identity.json";
 const DEVICE_IDENTITY_PUBLIC_PATH =
   process.env.DEVICE_IDENTITY_PUBLIC_PATH ||
-  "/home/clawgate/router-identity/public/device-identity.json";
+  "/home/clawhive/router-identity/public/device-identity.json";
 
 async function main() {
   const config = loadConfig();
   const log = createLogger(config.logLevel);
 
-  log.info({ port: config.port }, "Starting ClawGate Router...");
+  log.info({ port: config.port }, "Starting ClawHive Router...");
 
   // Initialize infrastructure
   await initPool(config.databaseUrl);
@@ -69,7 +69,7 @@ async function main() {
     port: config.port,
   });
 
-  log.info({ port: config.port }, `ClawGate Router listening on port ${config.port}`);
+  log.info({ port: config.port }, `ClawHive Router listening on port ${config.port}`);
 
   // Graceful shutdown
   const shutdown = async () => {

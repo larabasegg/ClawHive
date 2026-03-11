@@ -1,5 +1,5 @@
 #!/bin/bash
-# ClawGate — OpenClaw container startup script.
+# ClawHive — OpenClaw container startup script.
 # 1. Runs openclaw onboard (non-interactive) if no config exists
 # 2. Patches config with gateway token and channels from env vars
 # 3. Starts the gateway
@@ -14,7 +14,7 @@ mkdir -p "$CONFIG_DIR" /root/clawd/skills
 
 # ── Onboard (only if no config exists) ──
 if [ ! -f "$CONFIG_FILE" ]; then
-    echo "[ClawGate] No config found, running openclaw onboard..."
+    echo "[ClawHive] No config found, running openclaw onboard..."
 
     AUTH_ARGS=""
     if [ -n "$ANTHROPIC_API_KEY" ]; then
@@ -32,9 +32,9 @@ if [ ! -f "$CONFIG_FILE" ]; then
         --skip-skills \
         --skip-health
 
-    echo "[ClawGate] Onboard completed"
+    echo "[ClawHive] Onboard completed"
 else
-    echo "[ClawGate] Using existing config"
+    echo "[ClawHive] Using existing config"
 fi
 
 # ── Pre-seed Router device pairing (before config patch) ──
@@ -45,7 +45,7 @@ ROUTER_IDENTITY_FILE="${ROUTER_IDENTITY_PUBLIC_PATH:-/data/router-identity/publi
 ROUTER_IDENTITY_WAIT_SEC="${ROUTER_IDENTITY_WAIT_SEC:-15}"
 
 if [ ! -f "$ROUTER_IDENTITY_FILE" ] && [ "$ROUTER_IDENTITY_WAIT_SEC" -gt 0 ] 2>/dev/null; then
-    echo "[ClawGate] Waiting up to ${ROUTER_IDENTITY_WAIT_SEC}s for Router public identity..."
+    echo "[ClawHive] Waiting up to ${ROUTER_IDENTITY_WAIT_SEC}s for Router public identity..."
     for ((i=0; i<ROUTER_IDENTITY_WAIT_SEC; i++)); do
         if [ -f "$ROUTER_IDENTITY_FILE" ]; then
             break
@@ -68,12 +68,12 @@ let identity;
 try {
     identity = JSON.parse(fs.readFileSync(identityPath, 'utf8'));
 } catch (err) {
-    console.error(`[ClawGate] Could not read Router public identity: ${err.message}`);
+    console.error(`[ClawHive] Could not read Router public identity: ${err.message}`);
     process.exit(1);
 }
 
 if (!identity.publicKeyPem) {
-    console.error('[ClawGate] Router public identity is incomplete');
+    console.error('[ClawHive] Router public identity is incomplete');
     process.exit(2);
 }
 
@@ -93,7 +93,7 @@ try {
 
 const existing = paired[deviceId];
 if (existing && existing.publicKey === publicKeyBase64Url) {
-    console.log(`[ClawGate] Router device already paired: ${deviceId.slice(0, 12)}...`);
+    console.log(`[ClawHive] Router device already paired: ${deviceId.slice(0, 12)}...`);
     process.exit(0);
 }
 
@@ -105,7 +105,7 @@ const tokenValue = crypto.randomUUID().replaceAll('-', '');
 paired[deviceId] = {
     deviceId,
     publicKey: publicKeyBase64Url,
-    displayName: 'ClawGate Router',
+    displayName: 'ClawHive Router',
     platform: 'node',
     clientId: 'openclaw-control-ui',
     clientMode: 'ui',
@@ -126,15 +126,15 @@ paired[deviceId] = {
 
 fs.mkdirSync(path.dirname(pairedPath), { recursive: true });
 fs.writeFileSync(pairedPath, JSON.stringify(paired, null, 2) + '\n', { mode: 0o600 });
-console.log(`[ClawGate] Router device pre-paired: ${deviceId.slice(0, 12)}...`);
+console.log(`[ClawHive] Router device pre-paired: ${deviceId.slice(0, 12)}...`);
 EOF_PAIR
     then
         OPENCLAW_ALLOW_INSECURE_AUTH="false"
     else
-        echo "[ClawGate] Router pre-seed failed — token-only fallback remains enabled"
+        echo "[ClawHive] Router pre-seed failed — token-only fallback remains enabled"
     fi
 else
-    echo "[ClawGate] No Router public identity file found at $ROUTER_IDENTITY_FILE — token-only fallback remains enabled"
+    echo "[ClawHive] No Router public identity file found at $ROUTER_IDENTITY_FILE — token-only fallback remains enabled"
 fi
 export OPENCLAW_ALLOW_INSECURE_AUTH
 
@@ -149,7 +149,7 @@ let config = {};
 try {
     config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 } catch (e) {
-    console.log('[ClawGate] Starting with empty config');
+    console.log('[ClawHive] Starting with empty config');
 }
 
 // Gateway auth token
@@ -177,7 +177,7 @@ if (process.env.TELEGRAM_BOT_TOKEN) {
             config.channels.telegram.webhookSecret = process.env.TELEGRAM_SECRET_TOKEN;
         }
         config.channels.telegram.webhookPath = process.env.TELEGRAM_WEBHOOK_PATH || '/telegram-webhook';
-        console.log('[ClawGate] Telegram webhook mode enabled');
+        console.log('[ClawHive] Telegram webhook mode enabled');
     }
 }
 
@@ -194,7 +194,7 @@ if (process.env.SLACK_BOT_TOKEN) {
         config.channels.slack.streaming = 'off';
         delete config.channels.slack.nativeStreaming;
         delete config.channels.slack.appToken;
-        console.log('[ClawGate] Slack HTTP webhook mode enabled (socket mode disabled, streaming off)');
+        console.log('[ClawHive] Slack HTTP webhook mode enabled (socket mode disabled, streaming off)');
     } else if (process.env.SLACK_APP_TOKEN) {
         config.channels.slack.appToken = process.env.SLACK_APP_TOKEN;
     }
@@ -214,10 +214,10 @@ config.agents.defaults.model = config.agents.defaults.model || {};
 if (!config.agents.defaults.model.primary) {
     if (process.env.ANTHROPIC_API_KEY) {
         config.agents.defaults.model.primary = 'anthropic/claude-sonnet-4-20250514';
-        console.log('[ClawGate] Default model: anthropic/claude-sonnet-4-20250514 (from ANTHROPIC_API_KEY)');
+        console.log('[ClawHive] Default model: anthropic/claude-sonnet-4-20250514 (from ANTHROPIC_API_KEY)');
     } else if (process.env.OPENAI_API_KEY) {
         config.agents.defaults.model.primary = 'openai/gpt-5.2';
-        console.log('[ClawGate] Default model: openai/gpt-5.2 (from OPENAI_API_KEY)');
+        console.log('[ClawHive] Default model: openai/gpt-5.2 (from OPENAI_API_KEY)');
     }
 }
 
@@ -240,17 +240,17 @@ config.agents.defaults.sandbox.workspaceRoot =
     process.env.OPENCLAW_SANDBOX_WORKSPACE_ROOT || `${stateDir}/sandboxes`;
 config.agents.defaults.sandbox.docker = config.agents.defaults.sandbox.docker || {};
 config.agents.defaults.sandbox.docker.image =
-    process.env.OPENCLAW_SANDBOX_IMAGE || 'clawgate-sandbox:bookworm-slim';
+    process.env.OPENCLAW_SANDBOX_IMAGE || 'clawhive-sandbox:bookworm-slim';
 config.agents.defaults.sandbox.docker.network =
     process.env.OPENCLAW_SANDBOX_NETWORK || 'bridge';
 config.agents.defaults.sandbox.browser = config.agents.defaults.sandbox.browser || {};
 config.agents.defaults.sandbox.browser.enabled = true;
 config.agents.defaults.sandbox.browser.image =
-    process.env.OPENCLAW_SANDBOX_BROWSER_IMAGE || 'clawgate-sandbox-browser:bookworm-slim';
+    process.env.OPENCLAW_SANDBOX_BROWSER_IMAGE || 'clawhive-sandbox-browser:bookworm-slim';
 config.agents.defaults.sandbox.browser.network =
     process.env.OPENCLAW_SANDBOX_BROWSER_NETWORK || 'bridge';
 console.log(
-    `[ClawGate] Sandbox config: mode=${config.agents.defaults.sandbox.mode}, network=${config.agents.defaults.sandbox.docker.network}, image=${config.agents.defaults.sandbox.docker.image}`,
+    `[ClawHive] Sandbox config: mode=${config.agents.defaults.sandbox.mode}, network=${config.agents.defaults.sandbox.docker.network}, image=${config.agents.defaults.sandbox.docker.image}`,
 );
 
 // Tool policy — sandbox allow all except nodes/gateway (security-sensitive)
@@ -288,10 +288,10 @@ config.gateway.controlUi.allowedOrigins = ['http://router:3000'];
 config.gateway.http = config.gateway.http || {};
 config.gateway.http.endpoints = config.gateway.http.endpoints || {};
 config.gateway.http.endpoints.chatCompletions = { enabled: true };
-console.log('[ClawGate] Enabled /v1/chat/completions HTTP endpoint');
+console.log('[ClawHive] Enabled /v1/chat/completions HTTP endpoint');
 
 fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
-console.log('[ClawGate] Config patched');
+console.log('[ClawHive] Config patched');
 EOFPATCH
 
 # Compatibility bridge:
@@ -351,19 +351,19 @@ const proxy = http.createServer((req, res) => {
 
 proxy.on('error', (err) => {
   if (err && err.code === 'EADDRINUSE') {
-    console.log(`[ClawGate] Telegram webhook bridge already listening on :${listenPort}, skipping`);
+    console.log(`[ClawHive] Telegram webhook bridge already listening on :${listenPort}, skipping`);
     process.exit(0);
   }
-  console.error(`[ClawGate] Telegram webhook bridge fatal error: ${String(err)}`);
+  console.error(`[ClawHive] Telegram webhook bridge fatal error: ${String(err)}`);
   process.exit(1);
 });
 
 proxy.listen(listenPort, '0.0.0.0', () => {
-  console.log(`[ClawGate] Telegram webhook bridge listening on :${listenPort} -> 127.0.0.1:${targetPort}`);
+  console.log(`[ClawHive] Telegram webhook bridge listening on :${listenPort} -> 127.0.0.1:${targetPort}`);
 });
 EOF_PROXY
   else
-    echo "[ClawGate] Telegram webhook bridge already active on :${TELEGRAM_LOCAL_PROXY_PORT}, skipping startup"
+    echo "[ClawHive] Telegram webhook bridge already active on :${TELEGRAM_LOCAL_PROXY_PORT}, skipping startup"
   fi
 fi
 
@@ -391,7 +391,7 @@ for (const agent of config.agents?.list ?? []) {
 }
 
 if (!fs.existsSync(builtinSkillsDir)) {
-  console.log('[ClawGate] No built-in skills directory found, skipping seed');
+  console.log('[ClawHive] No built-in skills directory found, skipping seed');
   process.exit(0);
 }
 
@@ -422,13 +422,13 @@ for (const ws of workspaces) {
         copied += 1;
       }
     }
-    if (copied > 0) console.log(`[ClawGate] Seeded ${copied} skills into ${ws}`);
+    if (copied > 0) console.log(`[ClawHive] Seeded ${copied} skills into ${ws}`);
     seeded += 1;
   } catch (err) {
-    console.warn(`[ClawGate] Failed to seed skills into ${ws}: ${err.message}`);
+    console.warn(`[ClawHive] Failed to seed skills into ${ws}: ${err.message}`);
   }
 }
-console.log(`[ClawGate] Skills seeded into ${seeded} workspace(s)`);
+console.log(`[ClawHive] Skills seeded into ${seeded} workspace(s)`);
 EOF_SEED
 
 # ── Start gateway ──
@@ -441,10 +441,10 @@ export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require /usr/local/lib/sup
 
 RESTART_DELAY=2
 while true; do
-    echo "[ClawGate] Starting OpenClaw gateway..."
+    echo "[ClawHive] Starting OpenClaw gateway..."
     openclaw gateway run --bind lan --allow-unconfigured
     EXIT_CODE=$?
-    echo "[ClawGate] Gateway exited (code=$EXIT_CODE). Restarting in ${RESTART_DELAY}s..."
+    echo "[ClawHive] Gateway exited (code=$EXIT_CODE). Restarting in ${RESTART_DELAY}s..."
     sleep "$RESTART_DELAY"
 done
 

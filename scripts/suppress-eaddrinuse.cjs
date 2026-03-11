@@ -16,7 +16,7 @@
 const net = require("net");
 
 const TELEGRAM_WEBHOOK_PORT = 8787;
-const PATCH_SENTINEL = Symbol.for("clawgate.listenPatchInstalled");
+const PATCH_SENTINEL = Symbol.for("clawhive.listenPatchInstalled");
 
 function getListenPort(args) {
   const first = args[0];
@@ -42,7 +42,7 @@ if (!net.Server.prototype[PATCH_SENTINEL]) {
       if (err?.code === "EADDRINUSE" && errPort === TELEGRAM_WEBHOOK_PORT) {
         const ts = new Date().toISOString();
         console.error(
-          `${ts} [ClawGate] Suppressed EADDRINUSE for telegram webhook port ${TELEGRAM_WEBHOOK_PORT} (duplicate bind)`,
+          `${ts} [ClawHive] Suppressed EADDRINUSE for telegram webhook port ${TELEGRAM_WEBHOOK_PORT} (duplicate bind)`,
         );
         // Stop handling subsequent errors for this server from this guard.
         server.off("error", guard);

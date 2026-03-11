@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in contributing to ClawGate.
+Thanks for your interest in contributing to ClawHive.
 
 ## Development setup
 

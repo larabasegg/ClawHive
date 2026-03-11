@@ -33,7 +33,7 @@ resource "aws_secretsmanager_secret" "database_url" {
 
 resource "aws_secretsmanager_secret_version" "database_url" {
   secret_id     = aws_secretsmanager_secret.database_url.id
-  secret_string = "postgres://clawgate:${random_password.db_password.result}@${aws_db_instance.main.endpoint}/clawgate?sslmode=no-verify"
+  secret_string = "postgres://clawhive:${random_password.db_password.result}@${aws_db_instance.main.endpoint}/clawhive?sslmode=no-verify"
 }
 
 resource "aws_secretsmanager_secret" "jwt_secret" {

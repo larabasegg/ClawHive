@@ -1,27 +1,27 @@
 # Default owners for everything in the repo
-* @pavelbugneac-pro
+* @pavelbugneac-pro @ccaratelli
 
 # Application source
-src/ @pavelbugneac-pro
-test/ @pavelbugneac-pro
-migrations/ @pavelbugneac-pro
+src/ @pavelbugneac-pro @ccaratelli
+test/ @pavelbugneac-pro @ccaratelli
+migrations/ @pavelbugneac-pro @ccaratelli
 
 # Infrastructure and scripts
-infra/ @pavelbugneac-pro
-scripts/ @pavelbugneac-pro
-docker-compose.yml @pavelbugneac-pro
-Dockerfile @pavelbugneac-pro
-Dockerfile.openclaw @pavelbugneac-pro
-Dockerfile.sandbox @pavelbugneac-pro
-Dockerfile.sandbox-browser @pavelbugneac-pro
+infra/ @pavelbugneac-pro @ccaratelli
+scripts/ @pavelbugneac-pro @ccaratelli
+docker-compose.yml @pavelbugneac-pro @ccaratelli
+Dockerfile @pavelbugneac-pro @ccaratelli
+Dockerfile.openclaw @pavelbugneac-pro @ccaratelli
+Dockerfile.sandbox @pavelbugneac-pro @ccaratelli
+Dockerfile.sandbox-browser @pavelbugneac-pro @ccaratelli
 
 # Documentation and project metadata
-.github/ @pavelbugneac-pro
-README.md @pavelbugneac-pro
-CHANGELOG.md @pavelbugneac-pro
-CONTRIBUTING.md @pavelbugneac-pro
-CODE_OF_CONDUCT.md @pavelbugneac-pro
-SECURITY.md @pavelbugneac-pro
-MAINTAINERS.md @pavelbugneac-pro
-LICENSE @pavelbugneac-pro
-package.json @pavelbugneac-pro
+.github/ @pavelbugneac-pro @ccaratelli
+README.md @pavelbugneac-pro @ccaratelli
+CHANGELOG.md @pavelbugneac-pro @ccaratelli
+CONTRIBUTING.md @pavelbugneac-pro @ccaratelli
+CODE_OF_CONDUCT.md @pavelbugneac-pro @ccaratelli
+SECURITY.md @pavelbugneac-pro @ccaratelli
+MAINTAINERS.md @pavelbugneac-pro @ccaratelli
+LICENSE @pavelbugneac-pro @ccaratelli
+package.json @pavelbugneac-pro @ccaratelli

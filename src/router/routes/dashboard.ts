@@ -579,7 +579,7 @@ function renderLayout(title: string, activePage: string, bodyContent: string): s
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title} - ClawGate Admin</title>
+  <title>${title} - ClawHive Admin</title>
   <style>${STYLES}</style>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
@@ -592,7 +592,7 @@ function renderLayout(title: string, activePage: string, bodyContent: string): s
     <aside class="sidebar" :class="{ 'collapsed': !sidebarOpen }">
       <div class="sidebar-brand">
         <div class="sidebar-brand-icon">CG</div>
-        <span class="sidebar-brand-text">ClawGate</span>
+        <span class="sidebar-brand-text">ClawHive</span>
       </div>
       <button class="sidebar-toggle"
         @click="sidebarOpen = !sidebarOpen; localStorage.setItem('sidebar', sidebarOpen ? 'open' : 'collapsed')"
@@ -671,7 +671,7 @@ dashboardRoutes.get("/_admin/", (c) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login - ClawGate Admin</title>
+  <title>Login - ClawHive Admin</title>
   <style>${STYLES}</style>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
   <script>
@@ -692,7 +692,7 @@ dashboardRoutes.get("/_admin/", (c) => {
     <div class="login-card">
       <div class="login-header">
         <div class="login-icon">${ICONS.lock}</div>
-        <div class="login-title">ClawGate Admin</div>
+        <div class="login-title">ClawHive Admin</div>
         <div class="login-subtitle">Enter your admin API key to continue</div>
       </div>
       <div class="login-form">
