@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/logo_clawhive.png" alt="ClawHive" width="400" />
+</p>
+
 # ClawHive
 
 > **The multi-user control layer for OpenClaw.** Identity, access control, quota enforcement, security hardening, audit trails, and deployment ergonomics — without rewriting the runtime.
