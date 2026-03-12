@@ -7,9 +7,14 @@ import { describe, it, expect } from "vitest";
 import {
   applyBaselinePatches,
   ensureAgentBinding,
+  type OpenClawModelConfig,
   normalizeBindings,
   type OpenClawConfig,
 } from "../src/openclaw/config-patcher.js";
+
+function primaryModel(model: OpenClawModelConfig | undefined): string | undefined {
+  return typeof model === "string" ? model : model?.primary;
+}
 
 describe("applyBaselinePatches", () => {
   it("sets multi-agent defaults on empty config", () => {
@@ -44,6 +49,128 @@ describe("applyBaselinePatches", () => {
     const result = applyBaselinePatches(config);
     const agent = result.agents?.list?.find((a) => a.id === "user-abc");
     expect(agent?.workspace).toBe("/root/.openclaw/workspace-user-abc");
+  });
+
+  it("uses an explicit primary model override when provided", () => {
+    const result = applyBaselinePatches({}, { primaryModel: "openai/gpt-4.1" });
+    expect(primaryModel(result.agents?.defaults?.model)).toBe("openai/gpt-4.1");
+  });
+
+  it("uses an explicit primary model override over an existing configured model", () => {
+    const result = applyBaselinePatches(
+      {
+        agents: {
+          defaults: {
+            model: { primary: "anthropic/claude-3-7-sonnet-latest" },
+          },
+        },
+      },
+      {
+        primaryModel: "openai/gpt-4.1",
+        hasAnthropicApiKey: true,
+        hasOpenAiApiKey: true,
+      },
+    );
+    expect(primaryModel(result.agents?.defaults?.model)).toBe("openai/gpt-4.1");
+  });
+
+  it("normalizes string-form model config when applying an explicit override", () => {
+    const result = applyBaselinePatches(
+      {
+        agents: {
+          defaults: {
+            model: "openai/gpt-5.1-codex",
+          },
+        },
+      } as OpenClawConfig,
+      { primaryModel: "openai/gpt-5.2" },
+    );
+    expect(result.agents?.defaults?.model).toEqual({ primary: "openai/gpt-5.2" });
+  });
+
+  it("adds the explicit override model to an existing allowlist", () => {
+    const result = applyBaselinePatches(
+      {
+        agents: {
+          defaults: {
+            model: { primary: "openai/gpt-5.1-codex" },
+            models: {
+              "openai/gpt-5.1-codex": { alias: "Codex" },
+            },
+          },
+        },
+      } as OpenClawConfig,
+      { primaryModel: "openai/gpt-5.2" },
+    );
+    expect(result.agents?.defaults?.models).toMatchObject({
+      "openai/gpt-5.1-codex": { alias: "Codex" },
+      "openai/gpt-5.2": {},
+    });
+  });
+
+  it("preserves per-agent model overrides by default", () => {
+    const result = applyBaselinePatches(
+      {
+        agents: {
+          defaults: {
+            model: { primary: "openai/gpt-5.1-codex" },
+          },
+          list: [
+            {
+              id: "main",
+              model: { primary: "anthropic/claude-3-7-sonnet-latest" },
+            },
+          ],
+        },
+      } as OpenClawConfig,
+      { primaryModel: "openai/gpt-5.2" },
+    );
+    expect(primaryModel(result.agents?.defaults?.model)).toBe("openai/gpt-5.2");
+    expect(result.agents?.list?.[0]?.model).toEqual({
+      primary: "anthropic/claude-3-7-sonnet-latest",
+    });
+  });
+
+  it("forces per-agent model overrides when explicitly requested", () => {
+    const result = applyBaselinePatches(
+      {
+        agents: {
+          defaults: {
+            model: { primary: "openai/gpt-5.1-codex" },
+          },
+          list: [
+            {
+              id: "main",
+              model: { primary: "anthropic/claude-3-7-sonnet-latest" },
+            },
+            {
+              id: "secondary",
+              model: "openai/gpt-5.1-codex",
+            },
+          ],
+        },
+      } as OpenClawConfig,
+      {
+        primaryModel: "openai/gpt-5.2",
+        forceAgentModelOverrides: true,
+      },
+    );
+    expect(result.agents?.list?.map((agent) => agent.model)).toEqual([
+      { primary: "openai/gpt-5.2" },
+      { primary: "openai/gpt-5.2" },
+    ]);
+  });
+
+  it("falls back to Anthropic when no explicit model is provided", () => {
+    const result = applyBaselinePatches({}, { hasAnthropicApiKey: true });
+    expect(primaryModel(result.agents?.defaults?.model)).toBe(
+      "anthropic/claude-sonnet-4-20250514",
+    );
+  });
+
+  it("falls back to OpenAI when no explicit model is provided", () => {
+    const result = applyBaselinePatches({}, { hasOpenAiApiKey: true });
+    expect(primaryModel(result.agents?.defaults?.model)).toBe("openai/gpt-5.2");
   });
 });
 

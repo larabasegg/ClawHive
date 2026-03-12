@@ -26,7 +26,8 @@ export interface OpenClawConfig {
         workspaceAccess?: string;
         docker?: { network?: string };
       };
-      model?: { primary?: string };
+      model?: OpenClawModelConfig;
+      models?: Record<string, unknown>;
       compaction?: Record<string, unknown>;
     };
     list?: Array<{
@@ -34,6 +35,7 @@ export interface OpenClawConfig {
       name?: string;
       default?: boolean;
       workspace?: string;
+      model?: OpenClawModelConfig;
     }>;
   };
   bindings?: Array<{
@@ -47,6 +49,42 @@ export interface OpenClawConfig {
   models?: Record<string, unknown>;
 }
 
+export type OpenClawModelConfig =
+  | string
+  | {
+      primary?: string;
+      [key: string]: unknown;
+    };
+
+function readPrimaryModel(model: OpenClawModelConfig | undefined): string | undefined {
+  if (typeof model === "string") {
+    const trimmed = model.trim();
+    return trimmed || undefined;
+  }
+
+  if (model && typeof model === "object" && typeof model.primary === "string") {
+    const trimmed = model.primary.trim();
+    return trimmed || undefined;
+  }
+
+  return undefined;
+}
+
+function writePrimaryModel(
+  model: OpenClawModelConfig | undefined,
+  primary: string,
+): Exclude<OpenClawModelConfig, string> {
+  const normalized =
+    model && typeof model === "object" && !Array.isArray(model) ? structuredClone(model) : {};
+  normalized.primary = primary;
+  return normalized;
+}
+
+function ensureAllowedModel(models: Record<string, unknown> | undefined, primary: string): void {
+  if (!models || primary in models) return;
+  models[primary] = {};
+}
+
 /**
  * Apply ClawHive baseline config patches to an OpenClaw config.
  * Ensures multi-agent defaults, session isolation, and gateway auth are set.
@@ -56,6 +94,10 @@ export function applyBaselinePatches(
   opts: {
     gatewayToken?: string;
     stateDir?: string;
+    primaryModel?: string;
+    hasAnthropicApiKey?: boolean;
+    hasOpenAiApiKey?: boolean;
+    forceAgentModelOverrides?: boolean;
   } = {},
 ): OpenClawConfig {
   const stateDir = opts.stateDir ?? "/root/.openclaw";
@@ -79,6 +121,32 @@ export function applyBaselinePatches(
   // Multi-agent defaults
   c.agents = c.agents ?? {};
   c.agents.defaults = c.agents.defaults ?? {};
+  c.agents.list = c.agents.list ?? [];
+
+  const explicitPrimaryModel = opts.primaryModel?.trim();
+  const existingPrimaryModel = readPrimaryModel(c.agents.defaults.model);
+  if (explicitPrimaryModel) {
+    c.agents.defaults.model = writePrimaryModel(c.agents.defaults.model, explicitPrimaryModel);
+    ensureAllowedModel(c.agents.defaults.models, explicitPrimaryModel);
+
+    if (opts.forceAgentModelOverrides) {
+      for (const agent of c.agents.list) {
+        if (Object.hasOwn(agent, "model")) {
+          agent.model = writePrimaryModel(agent.model, explicitPrimaryModel);
+        }
+      }
+    }
+  } else if (!existingPrimaryModel) {
+    if (opts.hasAnthropicApiKey) {
+      c.agents.defaults.model = writePrimaryModel(
+        c.agents.defaults.model,
+        "anthropic/claude-sonnet-4-20250514",
+      );
+    } else if (opts.hasOpenAiApiKey) {
+      c.agents.defaults.model = writePrimaryModel(c.agents.defaults.model, "openai/gpt-5.2");
+    }
+  }
+
   c.agents.defaults.heartbeat = c.agents.defaults.heartbeat ?? {};
   c.agents.defaults.heartbeat.every = c.agents.defaults.heartbeat.every ?? "5m";
   c.agents.defaults.heartbeat.target = c.agents.defaults.heartbeat.target ?? "last";
@@ -94,7 +162,6 @@ export function applyBaselinePatches(
   c.session.dmScope = "per-peer";
 
   // Ensure "main" (concierge) agent exists
-  c.agents.list = c.agents.list ?? [];
   let mainAgent = c.agents.list.find((a) => a.id === "main");
   if (!mainAgent) {
     mainAgent = { id: "main" };

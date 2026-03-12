@@ -118,6 +118,8 @@ resource "aws_ecs_task_definition" "core" {
 
       environment = [
         { name = "OPENCLAW_STATE_DIR", value = local.openclaw_state_path },
+        { name = "OPENCLAW_PRIMARY_MODEL", value = var.openclaw_primary_model },
+        { name = "OPENCLAW_FORCE_AGENT_MODEL_OVERRIDES", value = tostring(var.openclaw_force_agent_model_overrides) },
         { name = "OPENCLAW_SANDBOX_MODE", value = "all" },
         { name = "OPENCLAW_SANDBOX_SCOPE", value = "agent" },
         { name = "OPENCLAW_SANDBOX_WORKSPACE_ACCESS", value = "rw" },

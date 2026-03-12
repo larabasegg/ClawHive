@@ -60,6 +60,18 @@ variable "openai_api_key" {
   sensitive   = true
 }
 
+variable "openclaw_primary_model" {
+  description = "Optional OpenClaw primary model override written into persisted config on startup"
+  type        = string
+  default     = ""
+}
+
+variable "openclaw_force_agent_model_overrides" {
+  description = "When true, OPENCLAW_PRIMARY_MODEL also rewrites existing per-agent model overrides on startup"
+  type        = bool
+  default     = false
+}
+
 # ── Channel tokens (all optional) ──
 variable "telegram_bot_token" {
   description = "Telegram bot token"

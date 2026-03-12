@@ -152,6 +152,41 @@ try {
     console.log('[ClawHive] Starting with empty config');
 }
 
+function readPrimaryModel(model) {
+    if (typeof model === 'string') {
+        const trimmed = model.trim();
+        return trimmed || undefined;
+    }
+
+    if (model && typeof model === 'object' && typeof model.primary === 'string') {
+        const trimmed = model.primary.trim();
+        return trimmed || undefined;
+    }
+
+    return undefined;
+}
+
+function writePrimaryModel(model, primary) {
+    const normalized = model && typeof model === 'object' && !Array.isArray(model)
+        ? { ...model }
+        : {};
+    normalized.primary = primary;
+    return normalized;
+}
+
+function ensureAllowedModel(models, primary) {
+    if (!models || typeof models !== 'object' || Array.isArray(models)) {
+        return false;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(models, primary)) {
+        return false;
+    }
+
+    models[primary] = {};
+    return true;
+}
+
 // Gateway auth token
 config.gateway = config.gateway || {};
 if (process.env.OPENCLAW_GATEWAY_TOKEN) {
@@ -209,14 +244,48 @@ if (process.env.DISCORD_BOT_TOKEN) {
 // Auto-detect default model from available API keys
 config.agents = config.agents || {};
 config.agents.defaults = config.agents.defaults || {};
-config.agents.defaults.model = config.agents.defaults.model || {};
+config.agents.list = Array.isArray(config.agents.list) ? config.agents.list : [];
 
-if (!config.agents.defaults.model.primary) {
+const explicitPrimaryModel = process.env.OPENCLAW_PRIMARY_MODEL?.trim();
+const forceAgentModelOverrides = process.env.OPENCLAW_FORCE_AGENT_MODEL_OVERRIDES === 'true';
+const existingPrimaryModel = readPrimaryModel(config.agents.defaults.model);
+if (explicitPrimaryModel) {
+    config.agents.defaults.model = writePrimaryModel(config.agents.defaults.model, explicitPrimaryModel);
+    console.log(`[ClawHive] Default model override: ${explicitPrimaryModel} (from OPENCLAW_PRIMARY_MODEL)`);
+    if (ensureAllowedModel(config.agents.defaults.models, explicitPrimaryModel)) {
+        console.log(`[ClawHive] Added ${explicitPrimaryModel} to agents.defaults.models allowlist`);
+    }
+
+    if (forceAgentModelOverrides) {
+        let rewrittenAgentModels = 0;
+        for (const agent of config.agents.list) {
+            if (Object.prototype.hasOwnProperty.call(agent, 'model')) {
+                agent.model = writePrimaryModel(agent.model, explicitPrimaryModel);
+                rewrittenAgentModels += 1;
+            }
+        }
+        if (rewrittenAgentModels > 0) {
+            console.log(`[ClawHive] Rewrote ${rewrittenAgentModels} agent-specific model override(s)`);
+        }
+    } else {
+        const preservedAgentModels = config.agents.list.filter(
+            (agent) => Object.prototype.hasOwnProperty.call(agent, 'model'),
+        ).length;
+        if (preservedAgentModels > 0) {
+            console.log(
+                `[ClawHive] Preserved ${preservedAgentModels} agent-specific model override(s); set OPENCLAW_FORCE_AGENT_MODEL_OVERRIDES=true to rewrite them`,
+            );
+        }
+    }
+} else if (!existingPrimaryModel) {
     if (process.env.ANTHROPIC_API_KEY) {
-        config.agents.defaults.model.primary = 'anthropic/claude-sonnet-4-20250514';
+        config.agents.defaults.model = writePrimaryModel(
+            config.agents.defaults.model,
+            'anthropic/claude-sonnet-4-20250514',
+        );
         console.log('[ClawHive] Default model: anthropic/claude-sonnet-4-20250514 (from ANTHROPIC_API_KEY)');
     } else if (process.env.OPENAI_API_KEY) {
-        config.agents.defaults.model.primary = 'openai/gpt-5.2';
+        config.agents.defaults.model = writePrimaryModel(config.agents.defaults.model, 'openai/gpt-5.2');
         console.log('[ClawHive] Default model: openai/gpt-5.2 (from OPENAI_API_KEY)');
     }
 }
