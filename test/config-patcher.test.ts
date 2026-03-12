@@ -163,9 +163,7 @@ describe("applyBaselinePatches", () => {
 
   it("falls back to Anthropic when no explicit model is provided", () => {
     const result = applyBaselinePatches({}, { hasAnthropicApiKey: true });
-    expect(primaryModel(result.agents?.defaults?.model)).toBe(
-      "anthropic/claude-sonnet-4-20250514",
-    );
+    expect(primaryModel(result.agents?.defaults?.model)).toBe("anthropic/claude-sonnet-4-20250514");
   });
 
   it("falls back to OpenAI when no explicit model is provided", () => {
