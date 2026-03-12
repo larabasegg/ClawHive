@@ -21,6 +21,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+.worktrees/
 
 # Logs
 *.log
