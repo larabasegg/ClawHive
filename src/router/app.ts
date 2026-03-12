@@ -63,7 +63,8 @@ export function createApp(config: Config, openclaw: OpenClawClient): Hono {
     }
 
     const token = await issueToken(config.jwtSecret, "admin", "admin", "15m");
-    const isSecure = c.req.url.startsWith("https://");
+    const forwardedProto = c.req.header("X-Forwarded-Proto")?.split(",")[0]?.trim().toLowerCase();
+    const isSecure = forwardedProto ? forwardedProto === "https" : c.req.url.startsWith("https://");
 
     setCookie(c, ADMIN_SESSION_COOKIE, token, {
       httpOnly: true,

@@ -86,6 +86,7 @@ import { resolveTenant } from "../src/identity/resolve.js";
 import { checkBudget, claimQuotaExceededNotice } from "../src/quota/governor.js";
 import { createWebhookRoutes } from "../src/router/routes/webhooks.js";
 import { logAuditEvent } from "../src/security/audit.js";
+import { verifyTelegramSecret } from "../src/security/verify.js";
 
 function getFirstPostedSlackText(fetchMock: ReturnType<typeof vi.fn>): string {
   const firstCall = fetchMock.mock.calls[0] as unknown[] | undefined;
@@ -130,6 +131,7 @@ describe("webhooks onboarding replies", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.SLACK_BOT_TOKEN = "xoxb-test-token";
+    vi.mocked(verifyTelegramSecret).mockReturnValue(true);
     vi.mocked(resolveTenant).mockResolvedValue({
       userId: "usr_test",
       agentId: "user-usr-test",
@@ -237,6 +239,66 @@ describe("webhooks onboarding replies", () => {
       method: "sendMessage",
       chat_id: 777,
       text: "Approval pending. Please wait for admin review.",
+    });
+  });
+
+  it("fails closed when Telegram secret token is not configured", async () => {
+    const app = createWebhookRoutes(
+      {
+        ...baseConfig,
+        telegramSecretToken: "",
+      },
+      openclawStub as never,
+    );
+    const update = {
+      update_id: 420,
+      message: {
+        message_id: 1000,
+        from: { id: 777, first_name: "New" },
+        chat: { id: 777, type: "private" },
+        text: "hello",
+      },
+    };
+
+    const response = await app.request("http://test/webhooks/telegram", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(update),
+    });
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({
+      error: "TELEGRAM_SECRET_TOKEN not configured",
+    });
+  });
+
+  it("rejects Telegram requests with an invalid configured secret", async () => {
+    vi.mocked(verifyTelegramSecret).mockReturnValue(false);
+    const app = createWebhookRoutes(baseConfig, openclawStub as never);
+    const update = {
+      update_id: 421,
+      message: {
+        message_id: 1001,
+        from: { id: 777, first_name: "New" },
+        chat: { id: 777, type: "private" },
+        text: "hello",
+      },
+    };
+
+    const response = await app.request("http://test/webhooks/telegram", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Bot-Api-Secret-Token": "wrong-secret",
+      },
+      body: JSON.stringify(update),
+    });
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({
+      error: "Invalid Telegram secret",
     });
   });
 

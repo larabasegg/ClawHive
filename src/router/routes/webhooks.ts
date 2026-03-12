@@ -755,11 +755,12 @@ export function createWebhookRoutes(config: Config, openclaw: OpenClawClient) {
   // ── Telegram ──
   app.post("/webhooks/telegram", async (c) => {
     countRequest("telegram");
+    if (!config.telegramSecretToken) {
+      return c.json({ error: "TELEGRAM_SECRET_TOKEN not configured" }, 503);
+    }
     const receivedSecret = c.req.header("X-Telegram-Bot-Api-Secret-Token") ?? "";
-    if (config.telegramSecretToken) {
-      if (!verifyTelegramSecret(config.telegramSecretToken, receivedSecret)) {
-        return c.json({ error: "Invalid Telegram secret" }, 401);
-      }
+    if (!verifyTelegramSecret(config.telegramSecretToken, receivedSecret)) {
+      return c.json({ error: "Invalid Telegram secret" }, 401);
     }
 
     let body: Record<string, unknown>;
