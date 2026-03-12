@@ -91,6 +91,8 @@ The Router is the one piece that stays no matter how the backend evolves.
 | Discord           | Not yet implemented                                 | Planned                                                                     |
 | Web               | Not yet implemented                                 | Planned                                                                     |
 
+Telegram webhook verification requires `TELEGRAM_SECRET_TOKEN` to be configured. If it is unset, ClawHive rejects Telegram webhook traffic instead of accepting unauthenticated updates.
+
 The pipeline (verify → dedupe → inject check → resolve → gate → quota → forward) is channel-agnostic. Adding a channel means adding a webhook route, a verifier, and a user ID extractor.
 
 ## Security

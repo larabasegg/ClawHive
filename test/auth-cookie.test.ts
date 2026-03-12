@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import { createApp } from "../src/router/app.js";
 import { issueToken, requireAuth } from "../src/router/middleware/auth.js";
 
 const config = {
@@ -17,8 +18,16 @@ const config = {
   slackSigningSecret: "",
   twilioAuthToken: "",
   telegramSecretToken: "",
+  openclawStateDir: "",
   injectionPolicy: "block" as const,
   credentialEncryptionKey: "",
+};
+
+const openclawStub = {
+  ensurePeerBinding: async () => ({ newBinding: false }),
+  forwardMessage: async () => ({ ok: true }),
+  forwardSlackWebhookEvent: async () => ({ ok: true, status: 200, body: "" }),
+  forwardTelegramWebhookUpdate: async () => ({ ok: true, status: 200, attempts: 1 }),
 };
 
 describe("auth middleware cookie support", () => {
@@ -36,5 +45,36 @@ describe("auth middleware cookie support", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ ok: true });
+  });
+
+  it("sets a Secure admin session cookie behind a tls proxy", async () => {
+    const app = createApp(config, openclawStub as never);
+
+    const response = await app.request("http://test/_admin/session", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-Proto": "https",
+      },
+      body: JSON.stringify({ apiKey: config.adminApiKey }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toContain("Secure");
+  });
+
+  it("does not set a Secure admin session cookie on plain http without proxy headers", async () => {
+    const app = createApp(config, openclawStub as never);
+
+    const response = await app.request("http://test/_admin/session", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ apiKey: config.adminApiKey }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).not.toContain("Secure");
   });
 });
