@@ -182,11 +182,12 @@ export function applyBaselinePatches(
   }
 
   // Populate per-agent heartbeat from defaults
+  const defaultHeartbeat = c.agents.defaults.heartbeat;
   c.agents.list = c.agents.list.map((agent) => {
     if (!agent || typeof agent !== "object") return agent;
     const heartbeat = agent.heartbeat ?? {};
-    heartbeat.every = heartbeat.every ?? c.agents.defaults.heartbeat?.every ?? "5m";
-    heartbeat.target = heartbeat.target ?? c.agents.defaults.heartbeat?.target ?? "last";
+    heartbeat.every = heartbeat.every ?? defaultHeartbeat?.every ?? "5m";
+    heartbeat.target = heartbeat.target ?? defaultHeartbeat?.target ?? "last";
     return { ...agent, heartbeat };
   });
 
