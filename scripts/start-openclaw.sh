@@ -296,6 +296,17 @@ config.agents.defaults.heartbeat.every =
     config.agents.defaults.heartbeat.every || '5m';
 config.agents.defaults.heartbeat.target =
     config.agents.defaults.heartbeat.target || 'last';
+
+// Propagate heartbeat defaults into every agent entry
+const defaultHeartbeat = config.agents.defaults.heartbeat;
+config.agents.list = config.agents.list.map((agent) => {
+    if (!agent || typeof agent !== 'object') return agent;
+    const heartbeat = agent.heartbeat || {};
+    heartbeat.every = heartbeat.every || defaultHeartbeat.every || '5m';
+    heartbeat.target = heartbeat.target || defaultHeartbeat.target || 'last';
+    return { ...agent, heartbeat };
+});
+
 config.agents.defaults.sandbox = config.agents.defaults.sandbox || {};
 config.agents.defaults.workspace =
     process.env.OPENCLAW_WORKSPACE_DIR || `${stateDir}/workspace`;
