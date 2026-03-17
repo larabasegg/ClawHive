@@ -161,6 +161,42 @@ describe("applyBaselinePatches", () => {
     ]);
   });
 
+  it("populates heartbeat on each agent in the list", () => {
+    const config: OpenClawConfig = {
+      agents: { list: [{ id: "user-abc" }, { id: "user-def" }] },
+    };
+    const result = applyBaselinePatches(config);
+    for (const agent of result.agents?.list ?? []) {
+      expect(agent.heartbeat?.every).toBe("5m");
+      expect(agent.heartbeat?.target).toBe("last");
+    }
+  });
+
+  it("preserves existing per-agent heartbeat values", () => {
+    const config: OpenClawConfig = {
+      agents: {
+        list: [{ id: "user-abc", heartbeat: { every: "10m", target: "all" } }],
+      },
+    } as OpenClawConfig;
+    const result = applyBaselinePatches(config);
+    const agent = result.agents?.list?.find((a) => a.id === "user-abc");
+    expect(agent?.heartbeat?.every).toBe("10m");
+    expect(agent?.heartbeat?.target).toBe("all");
+  });
+
+  it("inherits heartbeat defaults when agent has partial heartbeat config", () => {
+    const config: OpenClawConfig = {
+      agents: {
+        defaults: { heartbeat: { every: "3m", target: "last" } },
+        list: [{ id: "user-abc", heartbeat: { every: "7m" } }],
+      },
+    } as OpenClawConfig;
+    const result = applyBaselinePatches(config);
+    const agent = result.agents?.list?.find((a) => a.id === "user-abc");
+    expect(agent?.heartbeat?.every).toBe("7m");
+    expect(agent?.heartbeat?.target).toBe("last");
+  });
+
   it("falls back to Anthropic when no explicit model is provided", () => {
     const result = applyBaselinePatches({}, { hasAnthropicApiKey: true });
     expect(primaryModel(result.agents?.defaults?.model)).toBe("anthropic/claude-sonnet-4-20250514");

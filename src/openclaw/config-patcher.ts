@@ -36,6 +36,7 @@ export interface OpenClawConfig {
       default?: boolean;
       workspace?: string;
       model?: OpenClawModelConfig;
+      heartbeat?: { every?: string; target?: string };
     }>;
   };
   bindings?: Array<{
@@ -150,6 +151,7 @@ export function applyBaselinePatches(
   c.agents.defaults.heartbeat = c.agents.defaults.heartbeat ?? {};
   c.agents.defaults.heartbeat.every = c.agents.defaults.heartbeat.every ?? "5m";
   c.agents.defaults.heartbeat.target = c.agents.defaults.heartbeat.target ?? "last";
+
   c.agents.defaults.sandbox = c.agents.defaults.sandbox ?? {};
   c.agents.defaults.sandbox.scope = "agent";
   c.agents.defaults.sandbox.workspaceAccess = "rw";
@@ -178,6 +180,15 @@ export function applyBaselinePatches(
         agent.id === "main" ? `${stateDir}/workspace` : `${stateDir}/workspace-${agent.id}`;
     }
   }
+
+  // Populate per-agent heartbeat from defaults
+  c.agents.list = c.agents.list.map((agent) => {
+    if (!agent || typeof agent !== "object") return agent;
+    const heartbeat = agent.heartbeat ?? {};
+    heartbeat.every = heartbeat.every ?? c.agents.defaults.heartbeat?.every ?? "5m";
+    heartbeat.target = heartbeat.target ?? c.agents.defaults.heartbeat?.target ?? "last";
+    return { ...agent, heartbeat };
+  });
 
   c.bindings = c.bindings ?? [];
 
