@@ -1,0 +1,40 @@
+ClawHive
+Copyright © 2026 MIH AI B.V. and contributors
+
+This project is licensed under the MIT License (see the LICENSE file).
+
+This software includes and/or depends on third-party open source components.
+All bundled and directly-declared dependencies are under permissive licenses
+(MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, Python-2.0, BlueOak-1.0.0).
+No copyleft (GPL/AGPL/LGPL/MPL/EPL) dependencies are used.
+
+================================================================================
+RUNTIME
+================================================================================
+
+Component: OpenClaw
+License:   MIT
+Source:    https://www.npmjs.com/package/openclaw
+Note:      OpenClaw is the AI assistant runtime that ClawHive wraps. It is
+           installed from npm (pinned version) and is not bundled in this
+           repository's source tree.
+
+================================================================================
+DIRECT DEPENDENCIES (package.json)
+================================================================================
+
+The following runtime dependencies are used under their respective licenses.
+See each project's repository / the node_modules package for full license text.
+
+  hono                 MIT   https://github.com/honojs/hono
+  @hono/node-server    MIT   https://github.com/honojs/node-server
+  dotenv               BSD-2-Clause   https://github.com/motdotla/dotenv
+  jose                 MIT   https://github.com/panva/jose
+  nanoid               MIT   https://github.com/ai/nanoid
+  pg                   MIT   https://github.com/brianc/node-postgres
+  pino                 MIT   https://github.com/pinojs/pino
+  pino-pretty          MIT   https://github.com/pinojs/pino-pretty
+  ws                   MIT   https://github.com/websockets/ws
+
+For the complete resolved dependency tree and license texts, see package-lock.json
+and the corresponding packages under node_modules.

@@ -4,6 +4,8 @@
 
 # ClawHive
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > **The multi-user control layer for OpenClaw.** Identity, access control, quota enforcement, security hardening, audit trails, and deployment ergonomics — without rewriting the runtime.
 
 OpenClaw is a powerful AI assistant runtime, but it was built for one operator. The moment you put it in front of real users, you need to answer: _who is this person, are they allowed to be here, how do we stop them from draining the budget, and what happened when something goes wrong?_
@@ -221,3 +223,10 @@ The sandbox currently includes build tools and full outbound internet. Productio
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — code of conduct
 - [`MAINTAINERS.md`](MAINTAINERS.md) — maintainership and ownership
 - [`CHANGELOG.md`](CHANGELOG.md) — changelog
+
+## License
+
+Copyright © 2026 MIH AI B.V. and contributors
+
+Licensed under the [MIT License](LICENSE). See the [`LICENSE`](LICENSE) file for the
+full text and the [`NOTICE`](NOTICE) file for third-party attributions.

@@ -1,6 +1,24 @@
 # Contributing
 
-Thanks for your interest in contributing to ClawHive.
+Thanks for your interest in contributing to ClawHive. By contributing to this project,
+you agree to the terms of the Contributor License Agreement below.
+
+## Contributor License Agreement (CLA)
+
+By submitting code contributions (pull requests, patches, or any other form of code
+submission) to this project, you agree that:
+
+1. **Copyright Assignment**: You assign all copyright and related rights in your
+   contributions to **MIH AI B.V.**
+
+2. **Licensing**: Your contributions will be licensed under the same license as this
+   project (the **MIT License**).
+
+3. **Originality**: You represent that your contributions are your original work and that
+   you have the right to assign the copyright to MIH AI B.V.
+
+4. **No Conflicting Obligations**: You are not subject to any agreement or obligation that
+   would prevent you from making these contributions.
 
 ## Development setup
 
